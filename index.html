@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air Canvas — Menggambar di Udara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Sora:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080B14; --ink:#EAEFF8; --muted:#8590A6;
+    --cyan:#22D3EE; --magenta:#E879F9; --line:rgba(255,255,255,.09); --glass:rgba(255,255,255,.035);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{height:100%;}
+  body{min-height:100%;background:var(--bg);color:var(--ink);font-family:'Sora',system-ui,sans-serif;
+       overflow-x:hidden;overflow-y:auto;position:relative;-webkit-font-smoothing:antialiased;}
+
+  /* ambient blobs */
+  .blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.45;pointer-events:none;z-index:0;}
+  .blob.cyan{width:42vmax;height:42vmax;background:radial-gradient(circle,rgba(34,211,238,.5),transparent 70%);top:-16vmax;left:-12vmax;animation:drift1 18s ease-in-out infinite;}
+  .blob.mag{width:40vmax;height:40vmax;background:radial-gradient(circle,rgba(232,121,249,.45),transparent 70%);bottom:-15vmax;right:-11vmax;animation:drift2 22s ease-in-out infinite;}
+  @keyframes drift1{0%,100%{transform:translate(0,0)}50%{transform:translate(5vmax,3vmax)}}
+  @keyframes drift2{0%,100%{transform:translate(0,0)}50%{transform:translate(-4vmax,-4vmax)}}
+
+  .grid{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.45;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(circle at 50% 42%,#000 0%,transparent 72%);
+    mask-image:radial-gradient(circle at 50% 42%,#000 0%,transparent 72%);}
+
+  #ink{position:fixed;inset:0;z-index:1;pointer-events:none;}
+
+  /* header */
+  header{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;justify-content:space-between;
+         padding:22px 38px;background:linear-gradient(180deg,rgba(8,11,20,.85),transparent);}
+  .brand{display:flex;align-items:center;gap:11px;font-family:'Syne';font-weight:800;letter-spacing:.01em;font-size:17px;}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan);}
+  .tag{font-family:'Space Mono';font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;}
+
+  /* hero — single centered flow column */
+  main{position:relative;z-index:4;min-height:100vh;display:flex;flex-direction:column;
+       align-items:center;justify-content:center;text-align:center;
+       padding:130px 24px 56px;gap:0;}
+
+  .kicker{font-family:'Space Mono';font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:var(--cyan);
+    display:flex;align-items:center;gap:14px;margin-bottom:26px;}
+  .kicker::before,.kicker::after{content:"";width:32px;height:1px;}
+  .kicker::before{background:linear-gradient(90deg,var(--cyan),transparent);}
+  .kicker::after{background:linear-gradient(90deg,transparent,var(--cyan));}
+
+  h1{font-family:'Syne';font-weight:800;line-height:.95;letter-spacing:-.02em;
+    font-size:clamp(44px,7vw,92px);
+    background:linear-gradient(180deg,#fff 35%,#9fb4cc 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  h1 .accent{background:linear-gradient(120deg,var(--cyan),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent;}
+
+  .lede{max-width:580px;margin:26px auto 0;font-weight:300;font-size:clamp(15px,1.4vw,18px);line-height:1.65;color:#B7C0D2;}
+  .lede b{color:var(--ink);font-weight:500;}
+  .tagline{margin-top:16px;font-family:'Syne';font-weight:700;font-size:clamp(16px,1.5vw,20px);
+    background:linear-gradient(120deg,var(--cyan),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent;}
+
+  .cta-wrap{margin-top:40px;display:flex;flex-direction:column;align-items:center;gap:16px;}
+  .cta{position:relative;display:inline-flex;align-items:center;gap:13px;font-family:'Syne';font-weight:700;font-size:17px;letter-spacing:.01em;color:#06121A;
+    text-decoration:none;padding:17px 36px;border-radius:999px;
+    background:linear-gradient(120deg,var(--cyan),#7DD3FC 50%,var(--magenta));
+    transition:transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease;overflow:hidden;cursor:pointer;border:none;}
+  .cta::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,transparent,rgba(255,255,255,.6),transparent);transform:translateX(-120%);transition:transform .6s ease;}
+  .cta:hover{transform:translateY(-3px);box-shadow:0 14px 50px rgba(34,211,238,.4),0 0 30px rgba(232,121,249,.3);}
+  .cta:hover::after{transform:translateX(120%);}
+  .cta .arrow{transition:transform .3s ease;font-size:19px;}
+  .cta:hover .arrow{transform:translateX(6px);}
+  .hint{font-family:'Space Mono';font-size:11.5px;letter-spacing:.08em;color:var(--muted);}
+
+  /* feature chips — now part of the flow, no overlap */
+  .chips{margin-top:54px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;max-width:760px;}
+  .chip{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#AEB8CA;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);}
+  .chip i{width:6px;height:6px;border-radius:50%;flex:none;}
+  .chip.c1 i{background:var(--cyan);box-shadow:0 0 8px var(--cyan);}
+  .chip.c2 i{background:var(--magenta);box-shadow:0 0 8px var(--magenta);}
+  .chip.c3 i{background:#FBBF24;box-shadow:0 0 8px #FBBF24;}
+  .chip.c4 i{background:#4ADE80;box-shadow:0 0 8px #4ADE80;}
+
+  .reveal{opacity:0;transform:translateY(20px);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards;}
+  .d1{animation-delay:.1s}.d2{animation-delay:.22s}.d3{animation-delay:.34s}.d4{animation-delay:.48s}.d5{animation-delay:.62s}.d6{animation-delay:.8s}
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+
+  #curtain{position:fixed;inset:0;z-index:50;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .55s ease;display:flex;align-items:center;justify-content:center;}
+  #curtain .load{font-family:'Space Mono';font-size:13px;letter-spacing:.3em;color:var(--cyan);text-transform:uppercase;opacity:0;}
+  body.leaving #curtain{opacity:1;pointer-events:auto;}
+  body.leaving #curtain .load{opacity:1;transition:opacity .4s ease .25s;}
+
+  @media(max-width:600px){
+    header{padding:18px 20px;} .tag{display:none;}
+    main{padding:108px 20px 48px;}
+    .chips{margin-top:40px;gap:8px;} .chip{font-size:11.5px;padding:8px 13px;}
+  }
+</style>
+</head>
+<body>
+  <div class="blob cyan"></div>
+  <div class="blob mag"></div>
+  <div class="grid"></div>
+  <canvas id="ink"></canvas>
+
+  <header>
+    <div class="brand reveal d1"><span class="dot"></span>Air Canvas</div>
+    <div class="tag reveal d1">Hand-Tracking Studio</div>
+  </header>
+
+  <main>
+    <div class="kicker reveal d2">Gambar Tanpa Sentuhan</div>
+    <h1 class="reveal d3">Lukis di <span class="accent">Udara</span></h1>
+    <p class="lede reveal d4">
+      Sebuah kanvas digital yang dikendalikan penuh oleh <b>gerakan tanganmu</b>.
+      Cukup angkat jari di depan kamera &mdash; biarkan goresan mengalir mengikuti udara.
+      Tanpa stylus, tanpa layar sentuh.
+    </p>
+    <div class="tagline reveal d4">Hanya kamu dan udara.</div>
+
+    <div class="cta-wrap reveal d5">
+      <a href="canvas.html" class="cta" id="exploreBtn">
+        Let's Explore <span class="arrow">&#8594;</span>
+      </a>
+      <span class="hint">Pastikan kamera diizinkan &middot; butuh koneksi internet</span>
+    </div>
+
+    <div class="chips reveal d6">
+      <span class="chip c1"><i></i>Hand Tracking real-time</span>
+      <span class="chip c2"><i></i>Gestur jari</span>
+      <span class="chip c3"><i></i>6 warna + brush</span>
+      <span class="chip c4"><i></i>Simpan ke PNG</span>
+    </div>
+  </main>
+
+  <div id="curtain"><span class="load">Membuka Kanvas&hellip;</span></div>
+
+<script>
+const cv = document.getElementById('ink');
+const ctx = cv.getContext('2d');
+let W, H, points = [];
+function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+resize(); addEventListener('resize', resize);
+function addPoint(x, y){ points.push({ x, y, life: 1 }); if (points.length > 60) points.shift(); }
+addEventListener('mousemove', e => addPoint(e.clientX, e.clientY));
+addEventListener('touchmove', e => { const t = e.touches[0]; if (t) addPoint(t.clientX, t.clientY); }, { passive: true });
+function loop(){
+  ctx.clearRect(0, 0, W, H);
+  for (let i = 1; i < points.length; i++){
+    const p0 = points[i - 1], p1 = points[i];
+    p1.life *= 0.94;
+    const g = ctx.createLinearGradient(p0.x, p0.y, p1.x, p1.y);
+    g.addColorStop(0, 'rgba(34,211,238,' + (p1.life * 0.9) + ')');
+    g.addColorStop(1, 'rgba(232,121,249,' + (p1.life * 0.9) + ')');
+    ctx.strokeStyle = g; ctx.lineWidth = p1.life * 7 + 0.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+  }
+  points = points.filter(p => p.life > 0.04);
+  requestAnimationFrame(loop);
+}
+loop();
+document.getElementById('exploreBtn').addEventListener('click', e => {
+  e.preventDefault();
+  document.body.classList.add('leaving');
+  setTimeout(() => { window.location.href = 'canvas.html'; }, 650);
+});
+</script>
+</body>
+</html>

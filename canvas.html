@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Air Canvas — Gambar di Udara</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    #homeLink{
+      position:absolute; top:24px; left:24px;
+      color:rgba(255,255,255,.6); text-decoration:none;
+      font:600 14px/1 system-ui,sans-serif; letter-spacing:.02em;
+      padding:9px 16px; border:1px solid rgba(255,255,255,.15);
+      border-radius:999px; background:rgba(255,255,255,.04);
+      backdrop-filter:blur(8px); transition:.25s ease; z-index:50;
+    }
+    #homeLink:hover{ color:#fff; border-color:#22D3EE; box-shadow:0 0 18px rgba(34,211,238,.35); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Video & Canvas Layers -->
+    <video id="video" autoplay playsinline></video>
+    <canvas id="cameraCanvas"></canvas>
+    <canvas id="drawCanvas"></canvas>
+    <div id="cursor"></div>
+
+    <!-- Start Screen -->
+    <div id="startScreen">
+      <a href="index.html" id="homeLink">&#8592; Beranda</a>
+      <div class="start-icon">✋</div>
+      <h1>Air Canvas</h1>
+      <p>Gambar di udara menggunakan gerakan tanganmu. Cukup arahkan jari telunjuk ke kamera untuk mulai melukis.</p>
+      <button id="startBtn" class="btn-primary">Mulai Kamera</button>
+      <span class="start-note">Pastikan kamu mengizinkan akses kamera</span>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="hidden">
+      <div class="spinner"></div>
+      <p>Memuat model AI...</p>
+    </div>
+
+    <!-- Toolbar Wrapper (toggle container) -->
+    <div id="toolbarWrapper" class="hidden">
+      <button id="toolbarToggle" title="Sembunyikan/tampilkan toolbar">
+        <span id="toggleIcon">&#8249;</span>
+      </button>
+      <div id="toolbar">
+        <div class="color-group">
+          <button class="color-btn active" style="--c:#ff00ff" data-color="#ff00ff"></button>
+          <button class="color-btn" style="--c:#00d4ff" data-color="#00d4ff"></button>
+          <button class="color-btn" style="--c:#ff6b35" data-color="#ff6b35"></button>
+          <button class="color-btn" style="--c:#4ade80" data-color="#4ade80"></button>
+          <button class="color-btn" style="--c:#fbbf24" data-color="#fbbf24"></button>
+          <button class="color-btn" style="--c:#ffffff" data-color="#ffffff"></button>
+        </div>
+        <div class="divider"></div>
+        <button class="tool-btn active" id="brushBtn" title="Brush">&#9999;&#65039;</button>
+        <button class="tool-btn" id="eraserBtn" title="Eraser">&#11036;</button>
+        <div class="divider"></div>
+        <div class="size-control">
+          <input type="range" id="sizeSlider" min="2" max="40" value="6" orient="vertical">
+          <span id="sizeLabel">6</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Bar Atas -->
+    <div id="statusBar" class="hidden">
+      <div id="statusDot"></div>
+      <span id="statusText">Menunggu...</span>
+    </div>
+
+    <!-- Aksi Bawah -->
+    <div id="actionBar" class="hidden">
+      <button class="btn-action" id="undoBtn">&#8617; Undo</button>
+      <button class="btn-action" id="clearBtn">&#128465; Clear</button>
+      <button class="btn-action" id="saveBtn">&#128190; Simpan</button>
+    </div>
+
+    <!-- Petunjuk Gesture -->
+    <div id="gestureHint" class="hidden">
+      <span>&#9757;&#65039; kiri: telunjuk = gambar</span>
+      <span>&#9996;&#65039; kiri: dua jari = hapus</span>
+      <span>&#129308; kanan: pinch = ukuran brush</span>
+    </div>
+  </div>
+
+  <!-- MediaPipe via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
